@@ -1,19 +1,36 @@
 "use client";
 
 import { useRef } from "react";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 
 export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Fade + lift the hero copy away as the camera zooms out
+  const contentOpacity = useTransform(scrollYProgress, [0, 0.4], [1, 0]);
+  const contentY = useTransform(scrollYProgress, [0, 0.4], [0, -80]);
+  const contentScale = useTransform(scrollYProgress, [0, 0.4], [1, 0.92]);
+  const indicatorOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
 
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[200vh] flex items-start justify-center pt-[30vh] z-10"
+      className="relative min-h-[200vh] flex items-start justify-center z-10"
     >
       {/* Hero content overlay */}
       <div className="sticky top-0 h-screen w-full flex items-center justify-center">
-        <div className="text-center max-w-5xl mx-auto px-6">
+        <motion.div
+          style={{
+            opacity: contentOpacity,
+            y: contentY,
+            scale: contentScale,
+          }}
+          className="text-center max-w-5xl mx-auto px-6"
+        >
           {/* Badge */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -32,7 +49,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.4 }}
-            className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight mb-6"
+            className="text-5xl md:text-7xl lg:text-8xl font-bold leading-tight tracking-tight mb-6 drop-shadow-[0_2px_30px_rgba(0,0,0,0.6)]"
           >
             <span className="block">BUILD YOUR</span>
             <span className="block gradient-text">BUSINESS ON</span>
@@ -44,7 +61,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7 }}
-            className="text-lg md:text-xl text-subtext max-w-2xl mx-auto mb-10 leading-relaxed"
+            className="text-lg md:text-xl text-subtext max-w-2xl mx-auto mb-10 leading-relaxed drop-shadow-[0_2px_20px_rgba(0,0,0,0.8)]"
           >
             Atlas AI creates intelligent automation systems that eliminate
             repetitive work, accelerate growth, and operate businesses 24/7
@@ -90,28 +107,26 @@ export default function Hero() {
               </span>
             </button>
           </motion.div>
+        </motion.div>
 
-          {/* Scroll indicator */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2 }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2"
-          >
-            <div className="flex flex-col items-center gap-2 text-subtext/50">
-              <span className="text-xs uppercase tracking-widest">
-                Scroll to explore
-              </span>
-              <motion.div
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-5 h-8 border border-primary/30 rounded-full flex items-start justify-center p-1"
-              >
-                <div className="w-1 h-2 bg-primary rounded-full" />
-              </motion.div>
-            </div>
-          </motion.div>
-        </div>
+        {/* Scroll indicator */}
+        <motion.div
+          style={{ opacity: indicatorOpacity }}
+          className="absolute bottom-10 left-1/2 -translate-x-1/2"
+        >
+          <div className="flex flex-col items-center gap-2 text-subtext/50">
+            <span className="text-xs uppercase tracking-widest">
+              Scroll to explore
+            </span>
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+              className="w-5 h-8 border border-primary/30 rounded-full flex items-start justify-center p-1"
+            >
+              <div className="w-1 h-2 bg-primary rounded-full" />
+            </motion.div>
+          </div>
+        </motion.div>
       </div>
     </section>
   );

@@ -25,22 +25,34 @@ const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
 export default function Home() {
   return (
     <main className="relative">
-      {/* 3D Background Scene */}
+      {/* 3D Background Scene — fixed, fades as user scrolls into content */}
       <HeroScene />
 
       {/* Navigation */}
       <Navigation />
 
-      {/* Content Sections */}
+      {/* Hero — transparent so the living 3D banner shows through */}
       <Hero />
-      <TrustStats />
-      <Services />
-      <CommandCenter />
-      <Pricing />
-      <Testimonials />
-      <FAQ />
-      <FinalCTA />
-      <Footer />
+
+      {/*
+        Content sections. The gradient backdrop starts subtle (revealing the
+        zoomed-out 3D civilization) then becomes solid so every section is
+        fully visible and readable.
+      */}
+      <div className="relative z-10">
+        {/* Smooth handoff overlay from 3D hero to solid content */}
+        <div className="absolute inset-x-0 top-0 h-[120vh] bg-gradient-to-b from-transparent via-background/85 to-background pointer-events-none -z-10" />
+        <div className="absolute inset-0 top-[120vh] bg-background pointer-events-none -z-10" />
+
+        <TrustStats />
+        <Services />
+        <CommandCenter />
+        <Pricing />
+        <Testimonials />
+        <FAQ />
+        <FinalCTA />
+        <Footer />
+      </div>
     </main>
   );
 }
